@@ -1,0 +1,651 @@
+
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nobleza Café — Catálogo Digital</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://unpkg.com/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <style>
+    :root {
+      --bg: oklch(14% 0.02 50);
+      --surface: oklch(21% 0.025 50);
+      --fg: oklch(90% 0.015 55);
+      --muted: oklch(62% 0.02 55);
+      --border: oklch(33% 0.015 50);
+      --accent: oklch(55% 0.10 140);
+      --accent-light: oklch(25% 0.04 50);
+      --terracotta: oklch(55% 0.14 38);
+      --gold: oklch(68% 0.14 75);
+      --gold-dim: oklch(68% 0.14 75 / 0.2);
+      --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      --font-mono: 'DM Mono', ui-monospace, 'JetBrains Mono', monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+    body {
+      color: var(--fg);
+      font: 400 16.5px/1.65 var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      letter-spacing: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+    :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    body::before {
+      content: '';
+      position: fixed;
+      inset: -300%;
+      z-index: -1;
+      background: oklch(12% 0.025 50);
+      background-image:
+        radial-gradient(ellipse 50% 45% at 20% 15%, oklch(35% 0.05 60 / 0.5), transparent 55%),
+        radial-gradient(ellipse 40% 50% at 80% 25%, oklch(30% 0.04 70 / 0.45), transparent 50%),
+        radial-gradient(ellipse 40% 35% at 50% 75%, oklch(28% 0.06 45 / 0.4), transparent 50%),
+        radial-gradient(ellipse 45% 35% at 10% 80%, oklch(30% 0.055 75 / 0.4), transparent 50%),
+        radial-gradient(ellipse 35% 40% at 90% 75%, oklch(28% 0.05 50 / 0.35), transparent 50%);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+      animation: bgDrift 35s ease-in-out infinite alternate;
+      will-change: transform;
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: url("data:image/svg+xml,%3Csvg width='200' height='200' viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='0.85' numOctaves='3' seed='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+      background-size: 200px 200px;
+      pointer-events: none;
+    }
+    @keyframes bgDrift {
+      0%   { transform: translate(0%, 0%); }
+      25%  { transform: translate(6%, -4%); }
+      50%  { transform: translate(-5%, 5%); }
+      75%  { transform: translate(4%, -3%); }
+      100% { transform: translate(0%, 0%); }
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+    .hero-logo {
+      width: 100px; height: 100px; border-radius: 50%; object-fit: cover;
+      margin-bottom: 16px; border: 2px solid var(--gold-dim);
+      box-shadow: 0 0 30px oklch(68% 0.14 75 / 0.15);
+      opacity: 1;
+    }
+
+    .hero {
+      min-height: 100vh; padding: 50px 24px 0; text-align: center; position: relative; overflow: hidden;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: linear-gradient(180deg, oklch(14% 0.02 50) 0%, oklch(10% 0.025 45) 100%);
+    }
+    .hero .container { position: relative; z-index: 1; width: 100%; max-width: 900px; display: flex; flex-direction: column; align-items: center; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-family: var(--font-mono);
+      letter-spacing: 0.12em; text-transform: uppercase; color: oklch(72% 0.10 50);
+      padding: 6px 18px; border: 1px solid var(--gold-dim); border-radius: 999px; margin-bottom: 28px;
+      opacity: 1;
+    }
+    .hero-title {
+      font-family: var(--font-display); font-size: clamp(60px, 7.5vw, 100px); font-weight: 500;
+      line-height: 1.0; letter-spacing: -0.025em; color: var(--fg);
+      opacity: 1;
+    }
+    .hero-title em {
+      font-style: italic;
+      background: linear-gradient(135deg, var(--gold), var(--terracotta));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .hero-sub { font-size: 17px; color: var(--muted); font-weight: 400; margin-top: 20px; letter-spacing: 0.04em; opacity: 1; max-width: 520px; }
+    .hero-address { font-size: 13px; color: oklch(70% 0.025 55); margin-top: 12px; letter-spacing: 0.02em; opacity: 1; }
+    .hero-scroll {
+      position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      opacity: 1; z-index: 2;
+    }
+    .hero-scroll span { font-size: 10px; font-family: var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: oklch(70% 0.03 60 / 0.5); }
+    .hero-scroll-arrow { width: 14px; height: 14px; animation: bounceDown 2.2s ease-in-out infinite; }
+    .hero-scroll-arrow svg { width: 100%; height: 100%; display: block; }
+    .hero-scroll-arrow * { stroke: oklch(70% 0.03 60 / 0.4); fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+    .nav-sections {
+      position: sticky; top: 0; z-index: 100;
+      background: oklch(14% 0.02 50 / 0.92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-sections::before, .nav-sections::after {
+      content: ''; position: absolute; top: 0; bottom: 0; width: 40px; z-index: 2;
+      pointer-events: none; opacity: 0; transition: opacity 0.3s ease;
+    }
+    .nav-sections.scroll-left::before { opacity: 1; }
+    .nav-sections.scroll-right::after { opacity: 1; }
+    .nav-sections::before { left: 0; background: linear-gradient(90deg, oklch(14% 0.02 50 / 0.95), transparent); }
+    .nav-sections::after { right: 0; background: linear-gradient(-90deg, oklch(14% 0.02 50 / 0.95), transparent); }
+    .nav-sections .container {
+      display: flex; justify-content: center; gap: 4px; padding: 10px 24px;
+      overflow-x: auto; -webkit-overflow-scrolling: touch; scroll-behavior: smooth;
+      overscroll-behavior: contain; scrollbar-width: none;
+    }
+    .nav-sections .container::-webkit-scrollbar { display: none; }
+    .nav-link {
+      display: inline-block; padding: 7px 18px; font-size: 12px; font-weight: 500;
+      letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
+      text-decoration: none; border-radius: 999px; transition: color 0.3s, background 0.3s;
+      white-space: nowrap; cursor: pointer;
+    }
+    .nav-link:hover { color: var(--fg); background: oklch(100% 0 0 / 0.06); }
+    .nav-link.active { color: var(--surface); background: linear-gradient(135deg, var(--gold), var(--terracotta)); }
+
+    .section { padding: 80px 0; position: relative; }
+    .section + .section { border-top: 1px solid var(--border); }
+    .section + .section::before {
+      content: ''; position: absolute; top: -1.5px; left: 50%; transform: translateX(-50%);
+      width: 60px; height: 2.5px;
+      background: linear-gradient(90deg, transparent, oklch(64% 0.13 75 / 0.35), transparent);
+      border-radius: 1px; z-index: 1;
+    }
+    .section-header { text-align: center; margin-bottom: 52px; opacity: 0; transform: translateY(24px); will-change: transform, opacity; }
+    .section-header.visible { opacity: 1; transform: translateY(0); }
+    @media (hover: none) and (pointer: coarse) { .section-header { opacity: 1; transform: translateY(0); } }
+    .section-label { font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--terracotta); font-family: var(--font-mono); margin-bottom: 10px; }
+    .section-title { font-family: var(--font-display); font-size: clamp(28px, 3.5vw, 36px); font-weight: 400; letter-spacing: -0.01em; color: var(--fg); }
+    .section-title span { background: linear-gradient(135deg, var(--gold), var(--terracotta)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .section-desc { color: var(--muted); font-size: 15px; margin-top: 8px; max-width: 420px; margin-left: auto; margin-right: auto; }
+    .section-count { display: inline-block; margin-top: 10px; font-size: 12px; font-family: var(--font-mono); color: oklch(65% 0.025 55); letter-spacing: 0.04em; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 32px; }
+
+    .card {
+      background: var(--surface); border-radius: 16px; overflow: hidden;
+      box-shadow: 0 2px 12px oklch(0% 0 0 / 0.2);
+      transition: box-shadow 0.5s ease;
+      opacity: 0; transform: translateY(32px); position: relative;
+      will-change: transform, opacity;
+    }
+    .card.visible { opacity: 1; transform: translateY(0); }
+    @media (hover: none) and (pointer: coarse) { .card { opacity: 1; transform: translateY(0); } }
+    .card:hover { transform: translateY(-8px) scale(1.012); box-shadow: 0 24px 56px oklch(0% 0 0 / 0.5), 0 0 0 1px var(--gold-dim); }
+    .card::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, transparent 35%, oklch(100% 0 0 / 0.08) 47%, transparent 59%);
+      background-size: 200% 200%; opacity: 0; transition: opacity 0.6s ease; pointer-events: none; z-index: 1; border-radius: 16px;
+    }
+    .card:hover::before { opacity: 1; }
+    .card-img {
+      width: 100%; aspect-ratio: 4/3; position: relative; overflow: hidden;
+      background: linear-gradient(135deg, oklch(28% 0.025 50), oklch(18% 0.02 42));
+    }
+    .card-img img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      transition: transform 0.55s ease;
+    }
+    .card:hover .card-img img { transform: scale(1.05); }
+    .card-img::after {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, oklch(68% 0.14 75 / 0.25), transparent); z-index: 3;
+    }
+    .card-img::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, transparent 25%, oklch(100% 0 0 / 0.08) 42%, transparent 55%);
+      background-size: 200% 200%; opacity: 0; transition: opacity 0.55s ease; pointer-events: none; z-index: 2;
+    }
+    .card:hover .card-img::before { opacity: 1; }
+    .card-img-inner {
+      width: 260px; height: 195px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 16px; position: relative;
+    }
+    .card-img-inner .item-icon {
+      width: 48px; height: 48px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold-dim), oklch(30% 0.03 45));
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 8px; font-size: 22px;
+    }
+    .card-img-inner .item-label {
+      font-size: 11px; font-weight: 500; letter-spacing: 0.04em; color: oklch(72% 0.03 55);
+      font-family: var(--font-mono); text-transform: uppercase; opacity: 0.7;
+    }
+    .card-body { padding: 22px 24px 26px; }
+    .card-name { font-family: var(--font-display); font-size: 19px; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; }
+    .card-desc { font-size: 14px; color: oklch(70% 0.02 55); line-height: 1.55; margin-top: 6px; }
+    .card-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; }
+    .card-price { font-size: 19px; font-weight: 600; background: linear-gradient(135deg, var(--gold), var(--terracotta)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; letter-spacing: -0.01em; white-space: nowrap; }
+    .card-badge { display: inline-block; font-size: 10px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gold); background: var(--gold-dim); padding: 3px 10px; border-radius: 999px; border: 1px solid oklch(64% 0.13 75 / 0.2); }
+
+    .footer { border-top: 1px solid var(--border); padding: 60px 24px 48px; text-align: center; position: relative; }
+    .footer-ornament { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 24px; }
+    .footer-ornament-line { width: 32px; height: 1px; background: var(--gold); }
+    .footer-ornament-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--terracotta); }
+    .footer-brand { font-family: var(--font-display); font-size: 22px; font-weight: 400; font-style: italic; color: var(--fg); }
+    .footer-text { font-size: 13px; color: var(--muted); margin-top: 8px; letter-spacing: 0.02em; }
+    .footer-info { display: flex; justify-content: center; gap: 32px; margin-top: 20px; font-size: 13px; color: var(--muted); letter-spacing: 0.01em; flex-wrap: wrap; }
+    .footer-info span { display: flex; align-items: center; gap: 6px; }
+    .footer-info svg { width: 14px; height: 14px; opacity: 0.5; }
+    .footer-divider { width: 40px; height: 1px; background: var(--border); margin: 20px auto 0; }
+
+    @keyframes bounceDown { 0%, 100% { transform: translateY(0); opacity: 0.6; } 50% { transform: translateY(6px); opacity: 0.2; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+      html { scroll-behavior: auto; } body::before { animation: none !important; } .card { transition: none !important; }
+      .hero-scroll { display: none; }
+    }
+    @media (max-width: 1024px) { .grid { gap: 24px; } }
+    @media (max-width: 768px) {
+      .hero { padding: 40px 24px 0; min-height: 90vh; } .section { padding: 56px 0; }
+      .section-header { margin-bottom: 40px; } .grid { gap: 20px; }
+      .card-body { padding: 18px 18px 22px; }
+      .nav-sections .container { gap: 2px; padding: 8px 16px; justify-content: flex-start; }
+      .nav-link { padding: 8px 16px; font-size: 11px; min-height: 40px; display: flex; align-items: center; }
+      .footer-info { flex-direction: column; gap: 8px; } .card-name { font-size: 17px; } .card-desc { font-size: 13px; }
+    }
+    @media (max-width: 480px) {
+      .hero { padding: 28px 16px 0; min-height: 85vh; } .hero-badge { font-size: 10px; margin-bottom: 20px; }
+      .hero-title { font-size: clamp(40px, 12vw, 60px); } .hero-sub { font-size: 15px; margin-top: 14px; } .hero-address { font-size: 12px; }
+      .section { padding: 40px 0; } .section-header { margin-bottom: 32px; } .grid { grid-template-columns: 1fr; gap: 16px; }
+      .nav-link { font-size: 10px; padding: 6px 10px; min-height: 36px; }
+      .card-body { padding: 14px 16px 20px; } .card-name { font-size: 16px; } .card-price { font-size: 17px; }
+      .footer { padding: 40px 16px 32px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="hero">
+    <div class="container">
+      <span class="hero-badge">✦ Café de especialidad</span>
+      <img src="mqmk99h4-WhatsApp-Image-2026-06-20-at-11.02.37-AM.jpeg" alt="Nobleza Café" class="hero-logo" />
+      <h1 class="hero-title">
+        Nobleza <em>Café</em>
+      </h1>
+      <p class="hero-sub">Catálogo de especialidad — Hecho con dedicación, servido con alma.</p>
+      <p class="hero-address">Frente al Hospital General · Coronel Oviedo · Lun–Sáb 7:00–20:00</p>
+    </div>
+    <div class="hero-scroll">
+      <span>Explorar menú</span>
+      <div class="hero-scroll-arrow"><svg viewBox="0 0 14 8"><path d="M1 1l6 6 6-6" /></svg></div>
+    </div>
+  </header>
+
+  <nav class="nav-sections" id="nav-sections">
+    <div class="container" id="nav-container"></div>
+  </nav>
+
+  <main id="main-content"></main>
+
+  <footer class="footer">
+    <div class="footer-ornament">
+      <span class="footer-ornament-line"></span>
+      <span class="footer-ornament-dot"></span>
+      <span class="footer-ornament-line"></span>
+    </div>
+    <p class="footer-brand">Nobleza Café</p>
+    <p class="footer-text">Hecho con dedicación, servido con alma.</p>
+    <div class="footer-info">
+      <span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="6" r="3"/><path d="M4 6c0 4 4 8 4 8s4-4 4-8"/></svg> Frente al Hospital General, Coronel Oviedo</span>
+      <span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="6"/><path d="M8 4v4l3 2"/></svg> Lun–Sáb 7:00–20:00</span>
+      <span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M12 4l-8 8M4 4l8 8"/></svg> @nobleza.cafe</span>
+    </div>
+    <div class="footer-divider"></div>
+  </footer>
+
+  <script>
+    (function () {
+      var menu = [
+        {
+          id: 'cafes', label: 'Café de Especialidad', subtitle: 'Cafés',
+          title: 'Café de <span>Especialidad</span>',
+          desc: 'Granos seleccionados, tueste artesanal y métodos de extracción precisos.',
+          items: [
+            { name: 'Espresso', desc: 'Corto y potente, con crema dorada. Nuestra esencia en cada sorbo.', price: 'Gs. 12.000', type: 'coffee' },
+            { name: 'Doble Espresso', desc: 'Doble dosis de intensidad para los paladares más exigentes.', price: 'Gs. 15.000', type: 'coffee' },
+            { name: 'Americano', desc: 'Espresso diluido con agua caliente. Suave y aromático.', price: 'Gs. 15.000', type: 'coffee' },
+            { name: 'Mokachino', desc: 'Espresso con chocolate derretido y leche vaporizada. Un placer cremoso.', price: 'Gs. 18.000', type: 'coffee' },
+            { name: 'Latte', desc: 'Espresso suave con abundante leche vaporizada y capa de espuma.', price: 'Gs. 15.000', type: 'coffee' },
+            { name: 'Cappuccino', desc: 'La proporción perfecta de espresso, leche y espuma.', price: 'Gs. 15.000', type: 'coffee' },
+            { name: 'Iced Coffee Americano', desc: 'Americano servido sobre hielo. Refrescante y puro.', price: 'Gs. 15.000', type: 'iced-coffee' },
+            { name: 'Iced Caramel Macchiato', desc: 'Leche fría, espresso y caramelo. Capas de sabor.', price: 'Gs. 15.000', type: 'iced-coffee' },
+            { name: 'Iced Cappuccino', desc: 'Cappuccino frío con hielo, cremoso y revitalizante.', price: 'Gs. 18.000', type: 'iced-coffee' },
+            { name: 'Iced Moka', desc: 'Chocolate y espresso frío. Un placer helado.', price: 'Gs. 18.000', type: 'iced-coffee' },
+            { name: 'Iced Latte', desc: 'Latte servido sobre hielo. Suave y refrescante.', price: 'Gs. 18.000', type: 'iced-coffee' },
+            { name: 'Dolce Gusto Espresso', desc: 'Cápsula Dolce Gusto. Rápido y consistente.', price: 'Gs. 7.000', type: 'coffee' },
+            { name: 'Dolce Gusto Americano', desc: 'Americano en cápsula. Práctico y delicioso.', price: 'Gs. 10.000', type: 'coffee' },
+            { name: 'Dolce Gusto Americano con Leche', desc: 'Americano en cápsula con un toque de leche.', price: 'Gs. 10.000', type: 'coffee' },
+            { name: 'V-60 Filtrados', desc: 'Filtrado artesanal V-60. Limpio, brillante y lleno de matices.', price: 'Gs. 20.000', type: 'coffee', badge: 'Artesanal' },
+            { name: 'V-60 Filtrado Premium', desc: 'Café de origen único, filtrado V-60. Experiencia sensorial completa.', price: 'Gs. 25.000', type: 'coffee', badge: 'Premium' },
+            { name: 'Chocolate Caliente o Frío', desc: 'Chocolate artesanal, espeso y reconfortante. Caliente o bien frío.', price: 'Gs. 12.000', type: 'coffee' }
+          ]
+        },
+        {
+          id: 'desayunos', label: 'Desayunos', subtitle: 'Mañanas',
+          title: 'Des<span>ayunos</span>',
+          desc: 'El mejor inicio del día con ingredientes frescos y preparación artesanal.',
+          items: [
+            { name: 'Desayuno Comercial', desc: 'Café + medialuna + jugo. Clásico y reconfortante.', price: 'Gs. 15.000', type: 'breakfast' },
+            { name: 'Desayuno Americano', desc: 'Huevos revueltos, tostadas, bacon, café y jugo. Completo y energético.', price: 'Gs. 25.000', type: 'breakfast', badge: 'Popular' },
+            { name: 'Desayuno Tradicional', desc: 'Cocido, chipa, queso y miel. Sabores de nuestra tierra.', price: 'Gs. 10.000', type: 'breakfast' },
+            { name: 'Desayuno Tropical', desc: 'Bowl de frutas frescas, granola casera, yogur y miel de caña.', price: 'Gs. 20.000', type: 'breakfast', badge: 'Nuevo' }
+          ]
+        },
+        {
+          id: 'salados', label: 'Minutas Saladas', subtitle: 'Salados',
+          title: 'Minutas <span>Saladas</span>',
+          desc: 'Preparaciones caseras con ingredientes frescos y mucho sabor.',
+          items: [
+            { name: 'Empanada de Carne', desc: 'Masa casera, carne braseada, aceituna y huevo. Horno de leña.', price: 'Gs. 8.000', type: 'savory', badge: 'Clásica' },
+            { name: 'Empanada de Pollo', desc: 'Pollo jugoso, especias y vegetales. Masa dorada y crocante.', price: 'Gs. 8.000', type: 'savory' },
+            { name: 'Empanada de Pollo c/ Catupiry', desc: 'Pollo cremoso con queso catupiry. Una delicia.', price: 'Gs. 8.000', type: 'savory' },
+            { name: 'Empanada de Milanesa de Carne', desc: 'Milanesa de carne empanizada, jugosa y sabrosa.', price: 'Gs. 18.000', type: 'savory' },
+            { name: 'Sándwich de Milanesa de Carne', desc: 'Milanesa de carne en pan artesanal con vegetales frescos.', price: 'Gs. 18.000', type: 'savory', badge: 'Popular' },
+            { name: 'Sándwich de Milanesa de Pollo', desc: 'Milanesa de pollo crujiente en pan suave con lechuga y tomate.', price: 'Gs. 10.000', type: 'savory' },
+            { name: 'Tarta de Pollo', desc: 'Masa quebrada rellena de pollo, crema y verduras salteadas.', price: 'Gs. 10.000', type: 'savory' },
+            { name: 'Fugazza', desc: 'Fugazza esponjosa con cebolla caramelizada y queso gratinado.', price: 'Gs. 8.000', type: 'savory' },
+            { name: 'Empanada de JyQ', desc: 'Jamón y queso derretido en masa crocante. Simple y perfecta.', price: 'Gs. 8.000', type: 'savory' }
+          ]
+        },
+        {
+          id: 'frutales', label: 'Frutales & Naturales', subtitle: 'Naturales',
+          title: 'Frutales & <span>Naturales</span>',
+          desc: 'Frutas frescas seleccionadas cada día. Puro sabor natural.',
+          items: [
+            { name: 'Mix de Frutas Frescas', desc: 'Selección de frutas de temporada cortadas al momento.', price: 'Gs. 10.000', type: 'fruit' },
+            { name: 'Jugos Naturales', desc: 'Naranja, mandarina o limón. Prensados al instante.', price: 'Gs. 5.000', type: 'fruit' },
+            { name: 'Jarra de Jugo', desc: 'Jarra grande de jugo natural para compartir. Puro frescor.', price: 'Gs. 15.000', type: 'fruit', badge: 'Compartir' }
+          ]
+        },
+        {
+          id: 'almuerzo', label: 'Menú Almuerzo', subtitle: 'Cocina',
+          title: 'Menú <span>Almuerzo</span>',
+          desc: 'Platos del día preparados al momento con ingredientes frescos y recetas caseras.',
+          items: [
+            { name: 'Almuerzo Ejecutivo', desc: 'Plato principal + guarnición + postre + bebida. Experiencia completa.', price: 'Gs. 40.000', type: 'lunch', badge: 'Completo' },
+            { name: 'Almuerzo Fijo', desc: 'Plato del día con guarnición. Sabor casero, precio justo.', price: 'Gs. 25.000', type: 'lunch', badge: 'Económico' }
+          ]
+        },
+        {
+          id: 'postres', label: 'Postres & Delicias', subtitle: 'Dulces',
+          title: 'Postres & <span>Delicias</span>',
+          desc: 'Elaborados cada mañana con ingredientes locales y recetas de herencia.',
+          items: [
+            { name: 'Tiramisú', desc: 'Clásico italiano con mascarpone, café y cacao. Suave y celestial.', price: 'Gs. 12.000', type: 'dessert', badge: 'Popular' },
+            { name: 'Torta Tres Leches', desc: 'Bizcocho bañado en tres leches. Esponjosa y dulce.', price: 'Gs. 12.000', type: 'dessert' },
+            { name: 'Cookies', desc: 'Galletas caseras con chips de chocolate belga. Crujientes por fuera.', price: 'Gs. 3.000', type: 'dessert' },
+            { name: 'Brownie', desc: 'Brownie denso de chocolate negro. Húmedo y profundo.', price: 'Gs. 15.000', type: 'dessert' },
+            { name: 'Pastafrola', desc: 'Masa quebrada con dulce de membrillo. Tradicional y delicada.', price: 'Gs. 8.000', type: 'dessert' },
+            { name: 'Budín de Pan', desc: 'Pan, leche, huevo y pasas. Un clásico de la abuela.', price: 'Gs. 8.000', type: 'dessert' },
+            { name: 'Carrot Cake', desc: 'Torta húmeda de zanahoria con nueces y frosting de queso crema.', price: 'Gs. 10.000', type: 'dessert', badge: 'Favorita' },
+            { name: 'Torta de Banana', desc: 'Banana madura, canela y nueces. Húmeda y aromática.', price: 'Gs. 10.000', type: 'dessert' },
+            { name: 'Cookies Red Velvet', desc: 'Galletas red velvet con chispas de chocolate blanco.', price: 'Gs. 8.000', type: 'dessert' },
+            { name: 'Torta Marmolada', desc: 'Vainilla y chocolate en espiral. Dos sabores en uno.', price: 'Gs. 8.000', type: 'dessert' },
+            { name: 'Media Luna c/ Relleno', desc: 'Medialuna de manteca rellena de dulce de leche o crema pastelera.', price: 'Gs. 10.000', type: 'dessert' },
+            { name: 'Torta Porcionada', desc: 'Porción de torta del día. Pregunta por nuestra selección.', price: 'Gs. 15.000', type: 'dessert' },
+            { name: 'Media Luna', desc: 'Medialuna de manteca, liviana y dorada. Clásica y perfecta.', price: 'Gs. 7.000', type: 'dessert' },
+            { name: 'Tarta y Ganache de Chocolate', desc: 'Base crujiente, ganache de chocolate belga y frambuesas frescas.', price: 'Gs. 15.000', type: 'dessert', badge: 'Premium' }
+          ]
+        },
+        {
+          id: 'sodas', label: 'Sodas Italianas', subtitle: 'Refrescantes',
+          title: 'Sodas <span>Italianas</span>',
+          desc: 'Agua mineral, jarabes artesanales y crema. Una explosión de frescura.',
+          items: [
+            { name: 'Soda de Frutilla', desc: 'Frutilla natural, agua mineral y crema. Dulce y refrescante.', price: 'Gs. 15.000', type: 'soda' },
+            { name: 'Soda de Maracuyá', desc: 'Maracuyá ácido y dulce con soda y crema. Tropical.', price: 'Gs. 15.000', type: 'soda' },
+            { name: 'Soda de Manzana Verde', desc: 'Manzana verde, soda y crema. Fresca y equilibrada.', price: 'Gs. 15.000', type: 'soda' },
+            { name: 'Soda de Frutos Rojos', desc: 'Mix de frambuesa, mora y arándano con soda y crema.', price: 'Gs. 15.000', type: 'soda', badge: 'Favorita' },
+            { name: 'Soda de Sandía', desc: 'Sandía natural, agua mineral y crema. Refrescante y veraniega.', price: 'Gs. 15.000', type: 'soda' },
+            { name: 'Soda de Durazno', desc: 'Durazno dulce, soda y crema. Suave y deliciosa.', price: 'Gs. 15.000', type: 'soda' },
+            { name: 'Soda de Mango', desc: 'Mango tropical, soda y crema. Exótica y vibrante.', price: 'Gs. 15.000', type: 'soda' },
+            { name: 'Soda Blue Curaçao', desc: 'Blue Curaçao, soda y crema. Vibrante y cítrica.', price: 'Gs. 15.000', type: 'soda' },
+            { name: 'Adicional Pump', desc: 'Jarabe extra de tu sabor favorito para intensificar.', price: 'Gs. 3.000', type: 'soda' }
+          ]
+        }
+      ];
+
+      var typeIcons = {
+        coffee: '☕', 'iced-coffee': '🧊', breakfast: '🍳', savory: '🥟',
+        fruit: '🍊', lunch: '🥘', dessert: '🍰', soda: '🥤'
+      };
+      var typeLabels = {
+        coffee: 'Café', 'iced-coffee': 'Iced Coffee', breakfast: 'Desayuno', savory: 'Salado',
+        fruit: 'Natural', lunch: 'Almuerzo', dessert: 'Postre', soda: 'Soda'
+      };
+
+      var IMG_BASE = '';
+
+      var productImageMap = {
+        /* CAFÉS */
+        'Espresso': 'image-flux-pro-ultra-mqmlele3.jpg',
+        'Doble Espresso': 'image-flux-pro-ultra-mqmlf9v4.jpg',
+        'Americano': 'image-flux-pro-ultra-mqmlfabx.jpg',
+        'Mokachino': 'image-flux-pro-ultra-mqmlfac4.jpg',
+        'Latte': 'image-flux-pro-ultra-mqmlfac5.jpg',
+        'Cappuccino': 'image-flux-pro-ultra-mqmlgvr7.jpg',
+        'Iced Coffee Americano': 'image-flux-pro-ultra-mqmlg23s.jpg',
+        'Iced Caramel Macchiato': 'image-flux-pro-ultra-mqmlhbep.jpg',
+        'Iced Cappuccino': 'image-flux-pro-ultra-mqmlho7a.jpg',
+        'Iced Moka': 'image-flux-pro-ultra-mqmli0so.jpg',
+        'Iced Latte': 'image-flux-pro-ultra-mqmlg23x.jpg',
+        'Dolce Gusto Espresso': 'image-flux-pro-ultra-mqmlifey.jpg',
+        'Dolce Gusto Americano': 'image-flux-pro-ultra-mqmlirsg.jpg',
+        'Dolce Gusto Americano con Leche': 'image-flux-pro-ultra-mqmljbt6.jpg',
+        'V-60 Filtrados': 'image-flux-pro-ultra-mqmljot5.jpg',
+        'V-60 Filtrado Premium': 'image-flux-pro-ultra-mqmlk1n3.jpg',
+        'Chocolate Caliente o Frío': 'image-flux-pro-ultra-mqmlkeq4.jpg',
+        /* DESAYUNOS */
+        'Desayuno Comercial': 'image-flux-pro-ultra-mqmlkr3m.jpg',
+        'Desayuno Americano': 'image-flux-pro-ultra-mqmll69j.jpg',
+        'Desayuno Tradicional': 'image-flux-pro-ultra-mqmlllhn.jpg',
+        'Desayuno Tropical': 'image-flux-pro-ultra-mqmlly96.jpg',
+        /* SALADOS */
+        'Empanada de Carne': 'image-flux-pro-ultra-mqmlmgn2.jpg',
+        'Empanada de Pollo': 'image-flux-pro-ultra-mqmlmt7b.jpg',
+        'Empanada de Pollo c/ Catupiry': 'image-flux-pro-ultra-mqmln5mk.jpg',
+        'Empanada de Milanesa de Carne': 'image-flux-pro-ultra-mqmlnhx5.jpg',
+        'Sándwich de Milanesa de Carne': 'image-flux-pro-ultra-mqmlnwpg.jpg',
+        'Sándwich de Milanesa de Pollo': 'image-flux-pro-ultra-mqmlo9ep.jpg',
+        'Tarta de Pollo': 'image-flux-pro-ultra-mqmlolya.jpg',
+        'Fugazza': 'image-flux-pro-ultra-mqmloyp6.jpg',
+        'Empanada de JyQ': 'image-flux-pro-ultra-mqmlpjnx.jpg',
+        /* FRUTAS */
+        'Mix de Frutas Frescas': 'image-flux-pro-ultra-mqmlpwz3.jpg',
+        'Jugos Naturales': 'image-flux-pro-ultra-mqmlq9m6.jpg',
+        'Jarra de Jugo': 'image-flux-pro-ultra-mqmlqmk8.jpg',
+        /* ALMUERZOS */
+        'Almuerzo Ejecutivo': 'image-flux-pro-ultra-mqmlr1pn.jpg',
+        'Almuerzo Fijo': 'image-flux-pro-ultra-mqmlrgnm.jpg',
+        /* POSTRES */
+        'Tiramisú': 'image-flux-pro-ultra-mqmlrt7j.jpg',
+        'Torta Tres Leches': 'image-flux-pro-ultra-mqmls67i.jpg',
+        'Cookies': 'image-flux-pro-ultra-mqmlsqfi.jpg',
+        'Brownie': 'image-flux-pro-ultra-mqmlt46s.jpg',
+        'Pastafrola': 'image-flux-pro-ultra-mqmltjk4.jpg',
+        'Budín de Pan': 'image-flux-pro-ultra-mqmltw5z.jpg',
+        'Carrot Cake': 'image-flux-pro-ultra-mqmlu8jv.jpg',
+        'Torta de Banana': 'image-flux-pro-ultra-mqmlun8t.jpg',
+        'Cookies Red Velvet': 'image-flux-pro-ultra-mqmluzg5.jpg',
+        'Torta Marmolada': 'image-flux-pro-ultra-mqmlvbw6.jpg',
+        'Media Luna c/ Relleno': 'image-flux-pro-ultra-mqmk3idk.jpg',
+        'Torta Porcionada': 'image-flux-pro-ultra-mqmjz7xb.jpg',
+        'Media Luna': 'image-flux-pro-ultra-mqmjy8wz.jpg',
+        'Tarta y Ganache de Chocolate': 'image-flux-pro-ultra-mqmk3fpc.jpg',
+        /* SODAS ITALIANAS */
+        'Soda de Frutilla': 'image-flux-pro-ultra-mqmjy4gs.jpg',
+        'Soda de Maracuyá': 'image-flux-pro-ultra-mqmjugya.jpg',
+        'Soda de Manzana Verde': 'image-flux-pro-ultra-mqmju4fu.jpg',
+        'Soda de Frutos Rojos': 'image-flux-pro-ultra-mqmjtwls.jpg',
+        'Soda de Sandía': 'image-flux-pro-ultra-mqmk2hc3.jpg',
+        'Soda de Durazno': 'image-flux-pro-ultra-mqml8lfu.jpg',
+        'Soda de Mango': 'image-flux-pro-ultra-mqml8hpt.jpg',
+        'Soda Blue Curaçao': 'image-flux-pro-ultra-mqmledl3.jpg',
+        'Adicional Pump': 'image-flux-pro-ultra-mqmjf7io.jpg'
+      };
+      var typeImgIdx = {};
+
+      function renderSection(cat) {
+        var section = document.createElement('section');
+        section.className = 'section';
+        section.id = cat.id;
+
+        var itemsHtml = '';
+        cat.items.forEach(function (item) {
+          var icon = typeIcons[item.type] || '☕';
+          var label = typeLabels[item.type] || 'Café';
+          var badgeHtml = item.badge ? '\x3Cspan class="card-badge"\x3E' + item.badge + '\x3C/span\x3E' : '';
+          var imgSrc = productImageMap[item.name] || 'image-flux-pro-ultra-mqmj4ix8.jpg';
+          var imgHtml = '\x3Cimg src="' + imgSrc + '" alt="' + item.name + '" loading="lazy" /\x3E';
+          itemsHtml += '\x3Carticle class="card"\x3E' +
+            '\x3Cdiv class="card-img" data-label="' + item.name + '"\x3E' + imgHtml + '\x3C/div\x3E' +
+            '\x3Cdiv class="card-body"\x3E' +
+            '\x3Ch3 class="card-name"\x3E' + item.name + '\x3C/h3\x3E' +
+            '\x3Cp class="card-desc"\x3E' + item.desc + '\x3C/p\x3E' +
+            '\x3Cdiv class="card-footer"\x3E' +
+            '\x3Cspan class="card-price"\x3E' + item.price + '\x3C/span\x3E' +
+            badgeHtml +
+            '\x3C/div\x3E\x3C/div\x3E\x3C/article\x3E';
+        });
+
+        section.innerHTML =
+          '\x3Cdiv class="container"\x3E' +
+          '\x3Cdiv class="section-header"\x3E' +
+          '\x3Cp class="section-label"\x3E' + cat.subtitle + '\x3C/p\x3E' +
+          '\x3Ch2 class="section-title"\x3E' + cat.title + '\x3C/h2\x3E' +
+          '\x3Cp class="section-desc"\x3E' + cat.desc + '\x3C/p\x3E' +
+          '\x3Cspan class="section-count"\x3E' + cat.items.length + ' productos\x3C/span\x3E' +
+          '\x3C/div\x3E' +
+          '\x3Cdiv class="grid"\x3E' + itemsHtml + '\x3C/div\x3E' +
+          '\x3C/div\x3E';
+
+        return section;
+      }
+
+      var main = document.getElementById('main-content');
+      menu.forEach(function (cat) {
+        main.appendChild(renderSection(cat));
+      });
+
+      var navContainer = document.getElementById('nav-container');
+      menu.forEach(function (cat) {
+        var a = document.createElement('a');
+        a.className = 'nav-link';
+        a.href = '#' + cat.id;
+        a.textContent = cat.label;
+        navContainer.appendChild(a);
+      });
+
+      var navLinks = document.querySelectorAll('.nav-link');
+      var sections = document.querySelectorAll('.section');
+      var sectionIds = Array.prototype.slice.call(sections).map(function (s) { return '#' + s.id; });
+
+      function updateNav() {
+        var scrollY = window.scrollY + 140;
+        var activeId = sectionIds[0];
+        sections.forEach(function (sec) {
+          var top = sec.offsetTop;
+          var bottom = top + sec.offsetHeight;
+          if (scrollY >= top && scrollY < bottom) {
+            activeId = '#' + sec.id;
+          }
+        });
+        navLinks.forEach(function (link) {
+          link.classList.toggle('active', link.getAttribute('href') === activeId);
+        });
+      }
+
+      window.addEventListener('scroll', updateNav, { passive: true });
+      updateNav();
+
+      var nav = document.querySelector('.nav-sections');
+      var navBox = nav && document.getElementById('nav-container');
+      function navFade() {
+        if (!nav || !navBox) return;
+        nav.classList.toggle('scroll-left', navBox.scrollLeft > 8);
+        nav.classList.toggle('scroll-right', navBox.scrollLeft < navBox.scrollWidth - navBox.clientWidth - 8);
+      }
+      if (navBox) {
+        navBox.addEventListener('scroll', navFade, { passive: true });
+        window.addEventListener('resize', navFade, { passive: true });
+        navFade();
+      }
+
+      gsap.registerPlugin(ScrollTrigger);
+
+      // En móvil táctil, marcar .visible inmediato sin esperar ScrollTrigger
+      if (window.matchMedia('(hover: none) and (pointer: coarse)').matches) {
+        document.querySelectorAll('.section-header').forEach(function (el) { el.classList.add('visible'); });
+        document.querySelectorAll('.card').forEach(function (el) { el.classList.add('visible'); });
+      }
+
+      var mm = gsap.matchMedia();
+      mm.add('(prefers-reduced-motion: no-preference)', function () {
+        // Elementos del hero empiezan visibles por CSS como fallback,
+        // GSAP los pone invisibles para la animación de entrada
+        gsap.set('.hero-logo, .hero-badge, .hero-title, .hero-sub, .hero-address, .hero-scroll', { opacity: 0, y: -10 });
+
+        var heroTl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+        heroTl
+          .to('.hero-logo', { opacity: 1, y: 0, duration: 0.8 })
+          .to('.hero-badge', { opacity: 1, y: 0, duration: 0.6 }, '-=0.45')
+          .to('.hero-title', { opacity: 1, y: 0, duration: 0.8 }, '-=0.35')
+          .to('.hero-sub', { opacity: 1, y: 0, duration: 0.7 }, '-=0.4')
+          .to('.hero-address', { opacity: 1, y: 0, duration: 0.6 }, '-=0.3')
+          .to('.hero-scroll', { opacity: 1, y: 0, duration: 0.5 }, '+=1.2');
+
+        gsap.utils.toArray('.section-header').forEach(function (hdr) {
+          ScrollTrigger.create({
+            trigger: hdr,
+            start: 'top 82%',
+            onEnter: function () {
+              gsap.to(hdr, {
+                opacity: 1, y: 0, duration: 0.7, ease: 'power3.out',
+                onComplete: function () {
+                  hdr.classList.add('visible');
+                  hdr.style.removeProperty('transform');
+                  hdr.style.removeProperty('opacity');
+                }
+              });
+            },
+            once: true
+          });
+        });
+
+        gsap.utils.toArray('.section').forEach(function (sec) {
+          var cards = sec.querySelectorAll('.card');
+          if (cards.length) {
+            ScrollTrigger.create({
+              trigger: sec,
+              start: 'top 80%',
+              onEnter: function () {
+                gsap.to(cards, {
+                  opacity: 1, y: 0, duration: 0.6,
+                  stagger: { each: 0.05, from: 'start' },
+                  ease: 'power3.out', overwrite: true,
+                  onComplete: function () {
+                    cards.forEach(function (c) {
+                      c.classList.add('visible');
+                      c.style.removeProperty('transform');
+                      c.style.removeProperty('opacity');
+                    });
+                  }
+                });
+              },
+              once: true
+            });
+          }
+        });
+      });
+
+      mm.add('(prefers-reduced-motion: reduce)', function () {
+        document.querySelectorAll('.section-header').forEach(function (el) { el.classList.add('visible'); });
+        document.querySelectorAll('.card').forEach(function (el) { el.classList.add('visible'); });
+      });
+
+      ScrollTrigger.refresh();
+    })();
+  </script>
+</body>
+</html>
